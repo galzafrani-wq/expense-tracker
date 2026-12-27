@@ -3,26 +3,23 @@
 backend:
   image:
     repository: ghcr.io/galzafrani-wq/expense-tracker/backend
-    tag: latest
+    tag: 5726898efd284cfe0d28dd43d7237fe6c342a31c
     pullPolicy: IfNotPresent
   replicas: 2
   resources:
-    requests: { cpu: 50m, memory: 96Mi }
-    limits: { cpu: 500m, memory: 256Mi }
-
+    requests: {cpu: 50m, memory: 96Mi}
+    limits: {cpu: 500m, memory: 256Mi}
 frontend:
   image:
     repository: ghcr.io/galzafrani-wq/expense-tracker/frontend
-    tag: latest
+    tag: 5726898efd284cfe0d28dd43d7237fe6c342a31c
     pullPolicy: IfNotPresent
   replicas: 2
   resources:
-    requests: { cpu: 10m, memory: 16Mi }
-    limits: { cpu: 200m, memory: 64Mi }
-
+    requests: {cpu: 10m, memory: 16Mi}
+    limits: {cpu: 200m, memory: 64Mi}
 # Only needed if your GHCR packages are private, e.g. [{ name: ghcr-pull }]
 imagePullSecrets: []
-
 postgres:
   image: postgres:16-alpine
   database: expenses
@@ -34,19 +31,17 @@ postgres:
   storage: 2Gi
   storageClass: local-path # k3s default
   resources:
-    requests: { cpu: 50m, memory: 128Mi }
-    limits: { cpu: 500m, memory: 512Mi }
-
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {cpu: 500m, memory: 512Mi}
 ingress:
   enabled: true
   className: traefik # bundled with k3s
   # Free wildcard DNS: <public-ip>.nip.io resolves to <public-ip>. Leave empty to match any host.
   host: ""
-
 # Requires the monitoring stack (deploy/argocd/monitoring.yaml), which provides the CRDs
 monitoring:
   enabled: true
   scrapeInterval: 30s
   alerts:
-    errorRatePercent: 5     # warn when more than 5% of API requests fail (5xx)
-    latencyP95Seconds: 0.5  # warn when p95 latency is above 500ms
+    errorRatePercent: 5 # warn when more than 5% of API requests fail (5xx)
+    latencyP95Seconds: 0.5 # warn when p95 latency is above 500ms
