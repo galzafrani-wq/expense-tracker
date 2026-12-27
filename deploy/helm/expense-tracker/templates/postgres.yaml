@@ -1,3 +1,4 @@
+{{- if not .Values.database.external.enabled }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -83,3 +84,4 @@ spec:
   ports:
     - name: postgres
       port: 5432
+{{- end }}

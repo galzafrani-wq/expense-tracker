@@ -21,6 +21,7 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- include "et.spread" (dict "ctx" . "component" "frontend") | nindent 6 }}
       securityContext:
         {{- include "et.podSecurityContext" . | nindent 8 }}
       containers:

@@ -1,0 +1,19 @@
+{{- range $component := list "backend" "frontend" }}
+{{- if gt (int (index $.Values $component "replicas")) 1 }}
+---
+# Voluntary disruptions (node drain, rolling node updates) keep at least one replica running
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "et.name" $ }}-{{ $component }}
+  labels:
+    {{- include "et.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $component }}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ $.Release.Name }}
+      app.kubernetes.io/component: {{ $component }}
+{{- end }}
+{{- end }}

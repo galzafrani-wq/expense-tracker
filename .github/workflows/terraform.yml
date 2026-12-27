@@ -3,23 +3,28 @@ name: Terraform
 on:
   push:
     branches: [main]
-    paths: ["infra/terraform/**"]
+    paths: ["infra/**", ".trivyignore", ".github/workflows/terraform.yml"]
   pull_request:
-    paths: ["infra/terraform/**"]
-
-defaults:
-  run:
-    working-directory: infra/terraform
+    paths: ["infra/**", ".trivyignore", ".github/workflows/terraform.yml"]
 
 jobs:
   validate:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        stack:
+          - infra/terraform # single node (development / demos)
+          - infra/aws-ha    # 3 nodes, load balancer, RDS Multi-AZ, backups (production)
+    defaults:
+      run:
+        working-directory: ${{ matrix.stack }}
     steps:
       - uses: actions/checkout@v7
 
       - uses: hashicorp/setup-terraform@v4
         with:
-          terraform_version: 1.9.8
+          terraform_version: 1.17.3
 
       - name: Format check
         run: terraform fmt -check -recursive
@@ -34,6 +39,7 @@ jobs:
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: config
-          scan-ref: infra/terraform
+          scan-ref: ${{ matrix.stack }}
           severity: CRITICAL,HIGH
           exit-code: "1"
+          trivyignores: .trivyignore

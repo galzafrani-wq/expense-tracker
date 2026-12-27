@@ -6,3 +6,11 @@ AWS-0107
 # Outbound internet is required to pull container images and OS updates.
 AVD-AWS-0104
 AWS-0104
+# The load balancer must be internet-facing: users reach the app from anywhere.
+# Only ports 80/443 are open on it; nodes and database stay in private subnets.
+AVD-AWS-0053
+AWS-0053
+# Plain HTTP is used only while no domain is configured (no certificate is possible
+# without one). Setting domain_name turns on HTTPS and redirects HTTP to it.
+AVD-AWS-0054
+AWS-0054

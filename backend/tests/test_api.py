@@ -96,3 +96,17 @@ def test_category_label_cardinality_is_capped():
     assert "other" in labels
     assert metrics.category_label("cat-0") == "cat-0"  # already-seen labels keep their value
     metrics._seen.clear()
+
+
+def test_database_url_escapes_generated_passwords(monkeypatch):
+    from app.database import database_url
+
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("DB_HOST", "db.example.internal")
+    monkeypatch.setenv("DB_PASSWORD", "p@ss:w#rd%/?")
+    monkeypatch.setenv("DB_SSLMODE", "require")
+    url = database_url()
+    assert url.password == "p@ss:w#rd%/?"  # kept intact, not split at ':' or '#'
+    assert url.host == "db.example.internal"
+    assert url.query["sslmode"] == "require"
+    assert "p%40ss%3Aw%23rd%25%2F%3F" in url.render_as_string(hide_password=False)

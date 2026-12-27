@@ -33,6 +33,15 @@ postgres:
   resources:
     requests: {cpu: 50m, memory: 128Mi}
     limits: {cpu: 500m, memory: 512Mi}
+# Use a database outside the cluster instead of the in-cluster PostgreSQL,
+# e.g. Amazon RDS in the AWS HA setup (infra/aws-ha). The password still comes
+# from the Secret named in postgres.existingSecret.
+database:
+  external:
+    enabled: false
+    host: ""
+    port: 5432
+    sslmode: require
 ingress:
   enabled: true
   className: traefik # bundled with k3s
