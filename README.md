@@ -67,7 +67,7 @@ On push to `main`, it also pushes images to GitHub Container Registry, tagged wi
 `infra/terraform` provisions a low-cost, single-node Kubernetes environment on AWS:
 
 ```
-AWS (eu-central-1)
+AWS (eu-north-1, the project Region)
 └── VPC 10.0.0.0/16
     └── Public subnet 10.0.1.0/24 ── Internet Gateway
         └── EC2 t3.medium (Ubuntu 24.04) + Elastic IP
@@ -142,8 +142,7 @@ Git is the single source of truth, and any manual `kubectl` change is reverted a
 ### First-time setup
 
 1. The GitHub username (`galzafrani-wq`) is already set in `deploy/argocd/application.yaml` and `values.yaml`. If you fork the repo, replace it with yours.
-2. After the first CI run, make the two packages public (GitHub → your profile → Packages → package settings → Change visibility),
-   or keep them private and create an image pull secret (`imagePullSecrets` in `values.yaml`).
+2. The images in GHCR are public: packages that Actions publishes from a public repo inherit its visibility, so no extra step is needed.
 3. With the cluster from the Terraform step:
 
 ```bash
