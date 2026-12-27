@@ -73,6 +73,7 @@ jobs:
       contents: read
       packages: write
     strategy:
+      fail-fast: false # report each image's scan on its own
       matrix:
         service: [backend, frontend]
     steps:
