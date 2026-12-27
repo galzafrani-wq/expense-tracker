@@ -1,0 +1,8 @@
+# Intentional exceptions, reviewed:
+# Ports 80/443 must be open to the internet - this is a public web server.
+# (SSH and the Kubernetes API are restricted to admin_cidr.)
+AVD-AWS-0107
+AWS-0107
+# Outbound internet is required to pull container images and OS updates.
+AVD-AWS-0104
+AWS-0104

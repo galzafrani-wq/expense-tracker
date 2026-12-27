@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.db
+.env
+.terraform/
+*.tfstate*
+terraform.tfvars
+
+# Packer (VMware image build)
+vmware/packer/output/
+vmware/packer/packer_cache/
+*.ova

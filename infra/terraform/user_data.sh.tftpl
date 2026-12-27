@@ -1,0 +1,21 @@
+#!/bin/bash
+# Runs once on first boot: installs k3s (lightweight Kubernetes)
+set -euo pipefail
+
+apt-get update -y
+apt-get install -y curl
+
+# --tls-san: lets you run kubectl against the public Elastic IP
+# --write-kubeconfig-mode 644: lets the ubuntu user read the kubeconfig
+curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server --tls-san ${public_ip} --write-kubeconfig-mode 644" sh -
+
+# Wait until the node is Ready
+until kubectl get nodes 2>/dev/null | grep -q " Ready"; do sleep 5; done
+
+# Convenience for the ubuntu user
+mkdir -p /home/ubuntu/.kube
+cp /etc/rancher/k3s/k3s.yaml /home/ubuntu/.kube/config
+chown -R ubuntu:ubuntu /home/ubuntu/.kube
+echo "export KUBECONFIG=/home/ubuntu/.kube/config" >> /home/ubuntu/.bashrc
+
+echo "k3s ready" > /var/log/k3s-bootstrap.done

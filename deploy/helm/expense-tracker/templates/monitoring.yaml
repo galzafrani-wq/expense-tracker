@@ -1,0 +1,99 @@
+{{- if .Values.monitoring.enabled }}
+{{- $name := include "et.name" . }}
+{{- $sel := printf "namespace=\"%s\", service=\"%s-backend\"" .Release.Namespace $name }}
+# Tells Prometheus to scrape /metrics on the backend pods
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ $name }}-backend
+  labels:
+    {{- include "et.labels" . | nindent 4 }}
+  annotations:
+    # Lets ArgoCD sync even if the monitoring CRDs are not installed yet
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: backend
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: {{ .Values.monitoring.scrapeInterval }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ $name }}-alerts
+  labels:
+    {{- include "et.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  groups:
+    - name: expense-tracker.availability
+      rules:
+        - alert: ExpenseTrackerBackendDown
+          expr: (sum(up{ {{- $sel -}} }) or vector(0)) == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: Expense Tracker backend is down
+            description: No backend pod in {{ .Release.Namespace }} has answered a Prometheus scrape for 2 minutes.
+
+        - alert: ExpenseTrackerDatabaseNotReady
+          expr: kube_statefulset_status_replicas_ready{namespace="{{ .Release.Namespace }}", statefulset="{{ $name }}-postgres"} < 1
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: PostgreSQL is not ready
+            description: The {{ $name }}-postgres StatefulSet has had no ready replica for 5 minutes.
+
+        - alert: ExpenseTrackerPodRestarting
+          expr: increase(kube_pod_container_status_restarts_total{namespace="{{ .Release.Namespace }}"}[15m]) > 3
+          labels:
+            severity: warning
+          annotations:
+            summary: "Pod {{ "{{ $labels.pod }}" }} is restarting frequently"
+            description: "Container {{ "{{ $labels.container }}" }} restarted more than 3 times in 15 minutes (possible crash loop)."
+
+    - name: expense-tracker.performance
+      rules:
+        - alert: ExpenseTrackerHighErrorRate
+          expr: |
+            100 * sum(rate(http_requests_total{ {{- $sel -}}, handler!~"/metrics|/health", status="5xx"}[5m]))
+              / sum(rate(http_requests_total{ {{- $sel -}}, handler!~"/metrics|/health"}[5m]))
+              > {{ .Values.monitoring.alerts.errorRatePercent }}
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: High API error rate
+            description: "{{ "{{ $value | humanize }}" }}% of API requests failed with 5xx over the last 5 minutes."
+
+        - alert: ExpenseTrackerHighLatency
+          expr: |
+            histogram_quantile(0.95,
+              sum by (le) (rate(http_request_duration_seconds_bucket{ {{- $sel -}}, handler!~"/metrics|/health"}[5m]))
+            ) > {{ .Values.monitoring.alerts.latencyP95Seconds }}
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Slow API responses
+            description: "p95 latency is {{ "{{ $value | humanizeDuration }}" }} (threshold {{ .Values.monitoring.alerts.latencyP95Seconds }}s)."
+---
+# Grafana's sidecar loads any ConfigMap labelled grafana_dashboard=1 as a dashboard
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}-dashboard
+  labels:
+    {{- include "et.labels" . | nindent 4 }}
+    grafana_dashboard: "1"
+data:
+  expense-tracker.json: |-
+    {{- .Files.Get "dashboards/expense-tracker.json" | nindent 4 }}
+{{- end }}

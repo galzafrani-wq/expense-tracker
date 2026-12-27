@@ -1,0 +1,27 @@
+# ArgoCD watches this Git repo and keeps the cluster in sync with the Helm chart.
+# Any commit that changes deploy/helm/** (e.g. the CI bumping the image tag) is deployed automatically.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: expense-tracker
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/galzafrani-wq/expense-tracker.git
+    targetRevision: main
+    path: deploy/helm/expense-tracker
+    helm:
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: expense-tracker
+  syncPolicy:
+    automated:
+      prune: true    # delete resources removed from Git
+      selfHeal: true # revert manual changes made with kubectl
+    syncOptions:
+      - CreateNamespace=true

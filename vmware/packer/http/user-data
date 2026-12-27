@@ -1,0 +1,39 @@
+#cloud-config
+# Ubuntu Server 24.04 unattended install (autoinstall), served to the installer by Packer.
+autoinstall:
+  version: 1
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+  timezone: Asia/Jerusalem
+  # The live installer runs its own SSH server with a random password.
+  # Stop it, so Packer only connects after the real OS is installed.
+  early-commands:
+    - systemctl stop ssh
+  network:
+    version: 2
+    ethernets:
+      wired:
+        match:
+          name: "en*"
+        dhcp4: true
+  storage:
+    layout:
+      name: lvm
+      sizing-policy: all
+  identity:
+    hostname: expense-tracker
+    username: devops
+    # SHA-512 hash of the build password "devops". The image forces a password
+    # change at the first login of every VM created from it.
+    password: "$6$ce13f00f37c3898a$8zqzXa9zt1JzQC7.HdsVejARtdgKNyQ1Qe7kAnHSf8Vfyjn7/CXCqS6H1FFowh9IziiBXFcqVaVr57um5BbQO1"
+  ssh:
+    install-server: true
+    allow-pw: true
+  packages:
+    - openssh-server
+    - open-vm-tools
+  late-commands:
+    # Passwordless sudo during the build only (provision.sh removes it)
+    - echo 'devops ALL=(ALL) NOPASSWD:ALL' > /target/etc/sudoers.d/devops
+    - curtin in-target --target=/target -- chmod 440 /etc/sudoers.d/devops

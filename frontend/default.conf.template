@@ -1,0 +1,16 @@
+# Rendered at container start by the nginx image's envsubst step.
+# BACKEND_URL defaults to http://backend:8000 (docker-compose); Helm overrides it.
+server {
+    listen 8080;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location /api/ {
+        proxy_pass ${BACKEND_URL};
+        proxy_set_header Host $host;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
