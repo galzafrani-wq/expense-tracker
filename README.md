@@ -21,7 +21,7 @@ An expense-tracking web app, used as the base for a full CI/CD and cloud-infrast
 | Containers| Docker (multi-stage builds), docker-compose |
 | CI        | GitHub Actions: ruff lint → pytest → Helm lint → build → Trivy scan → push to GHCR |
 | CD        | GitOps: CI bumps image tag in Git → ArgoCD syncs to k3s |
-| IaC       | Terraform (AWS VPC, EC2, k3s) |
+| IaC       | Terraform: single node (dev) and HA production (3 nodes, ALB, WAF, RDS Multi-AZ, AWS Backup) |
 | Images    | Packer: VMware OVA (Ubuntu 24.04 + k3s), optional alternative to AWS |
 | Monitoring| kube-prometheus-stack: Prometheus, Alertmanager, Grafana (deployed by ArgoCD) |
 
@@ -228,6 +228,15 @@ This single demo shows monitoring, alerting and GitOps self-healing working toge
 **Possible next step:** route alerts to Slack or email by adding an Alertmanager receiver
 (with the webhook URL kept in a Secret).
 
+## Production on AWS: 3 servers, load balancer, DR, backups
+
+`infra/aws-ha` runs the platform for real users, reachable from anywhere: **3 k3s servers in
+3 Availability Zones behind an Application Load Balancer** with AWS WAF, **RDS PostgreSQL
+Multi-AZ** as the database DR, **AWS Backup** plus point-in-time restore, encryption with a
+customer-managed KMS key, no SSH (Systems Manager only), and **AWS Budgets** alerts.
+See [infra/aws-ha/README.md](infra/aws-ha/README.md) for the architecture, security measures,
+DR runbook and costs.
+
 ## Run on VMware (alternative to AWS)
 
 The `vmware/` folder builds the whole platform as a local VMware VM instead of an AWS server:
@@ -243,4 +252,5 @@ CI, GHCR and GitOps stay exactly the same. See [vmware/README.md](vmware/README.
 - [x] 4. Helm chart
 - [x] 5. ArgoCD (GitOps continuous delivery)
 - [x] 6. Prometheus + Grafana monitoring and alerts
-- [ ] 7. Demo video + screenshots
+- [x] 7. Production: HA on AWS (3 nodes, load balancer, DR, backups, security, budget)
+- [ ] 8. Demo video + screenshots

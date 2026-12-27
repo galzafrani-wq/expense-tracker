@@ -42,6 +42,7 @@ spec:
             summary: Expense Tracker backend is down
             description: No backend pod in {{ .Release.Namespace }} has answered a Prometheus scrape for 2 minutes.
 
+        {{- if not .Values.database.external.enabled }}
         - alert: ExpenseTrackerDatabaseNotReady
           expr: kube_statefulset_status_replicas_ready{namespace="{{ .Release.Namespace }}", statefulset="{{ $name }}-postgres"} < 1
           for: 5m
@@ -50,6 +51,7 @@ spec:
           annotations:
             summary: PostgreSQL is not ready
             description: The {{ $name }}-postgres StatefulSet has had no ready replica for 5 minutes.
+        {{- end }}
 
         - alert: ExpenseTrackerPodRestarting
           expr: increase(kube_pod_container_status_restarts_total{namespace="{{ .Release.Namespace }}"}[15m]) > 3

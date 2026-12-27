@@ -54,6 +54,22 @@ jobs:
                 -schema-location default \
                 -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
 
+      - name: Validate manifests, AWS HA values (external RDS, 3 replicas)
+        run: |
+          helm template expense-tracker deploy/helm/expense-tracker --namespace expense-tracker \
+            --set database.external.enabled=true \
+            --set database.external.host=db.example.internal \
+            --set backend.replicas=3 --set frontend.replicas=3 \
+            > ha.yaml
+          ./kubeconform -strict -summary -kubernetes-version 1.31.0 \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            ha.yaml
+          # the in-cluster PostgreSQL must not be deployed when RDS is used
+          if grep -q "kind: StatefulSet" ha.yaml; then echo "PostgreSQL StatefulSet rendered with an external DB"; exit 1; fi
+          grep -q "kind: PodDisruptionBudget" ha.yaml
+          grep -q "name: DB_SSLMODE" ha.yaml
+
       - name: Validate alert rules (promtool)
         run: |
           helm template expense-tracker deploy/helm/expense-tracker --namespace expense-tracker \
