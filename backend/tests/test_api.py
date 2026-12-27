@@ -2,11 +2,11 @@ import os
 
 os.environ["DATABASE_URL"] = "sqlite:///./test.db"
 
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
+import pytest
+from fastapi.testclient import TestClient
 
-from app.database import Base, engine  # noqa: E402
-from app.main import app  # noqa: E402
+from app.database import Base, engine
+from app.main import app
 
 
 @pytest.fixture(autouse=True)
@@ -50,7 +50,11 @@ def test_rejects_negative_amount(client):
 
 
 def test_summary_by_category(client):
-    for desc, amount, cat in [("Bus", 6, "Transport"), ("Pizza", 50, "Food"), ("Coffee", 10, "Food")]:
+    for desc, amount, cat in [
+        ("Bus", 6, "Transport"),
+        ("Pizza", 50, "Food"),
+        ("Coffee", 10, "Food"),
+    ]:
         client.post("/api/expenses", json={"description": desc, "amount": amount, "category": cat})
 
     summary = {s["category"]: s for s in client.get("/api/summary").json()}

@@ -13,12 +13,8 @@ MAX_CATEGORIES = 20
 _seen: set[str] = set()
 _lock = threading.Lock()
 
-EXPENSES_CREATED = Counter(
-    "expenses_created_total", "Number of expenses created", ["category"]
-)
-EXPENSES_AMOUNT = Counter(
-    "expenses_amount_total", "Total amount of expenses created", ["category"]
-)
+EXPENSES_CREATED = Counter("expenses_created_total", "Number of expenses created", ["category"])
+EXPENSES_AMOUNT = Counter("expenses_amount_total", "Total amount of expenses created", ["category"])
 EXPENSES_DELETED = Counter("expenses_deleted_total", "Number of expenses deleted")
 
 

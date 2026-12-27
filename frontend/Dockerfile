@@ -1,5 +1,5 @@
 # Unprivileged nginx runs as non-root and listens on 8080
-FROM nginxinc/nginx-unprivileged:stable-alpine
+FROM nginxinc/nginx-unprivileged:mainline-alpine
 # Pull in security fixes published since the base image was built (Trivy blocks fixable HIGH/CRITICAL CVEs)
 USER root
 RUN apk upgrade --no-cache
