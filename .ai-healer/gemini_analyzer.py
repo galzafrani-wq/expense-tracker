@@ -3,7 +3,7 @@ import os
 
 from google import genai
 
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-pro")
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 MAX_LOG_CHARS = 60_000
 
 PROMPT = """You are a CI failure analyst for a FastAPI + vanilla JS expense tracker
