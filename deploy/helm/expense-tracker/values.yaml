@@ -3,7 +3,7 @@
 backend:
   image:
     repository: ghcr.io/galzafrani-wq/expense-tracker/backend
-    tag: fde7e8a7fae29021afc11df37afddf84ba18d410
+    tag: 90a63c471088355dc9ec34b567eb49c30ea1d16e
     pullPolicy: IfNotPresent
   replicas: 2
   resources:
@@ -12,7 +12,7 @@ backend:
 frontend:
   image:
     repository: ghcr.io/galzafrani-wq/expense-tracker/frontend
-    tag: fde7e8a7fae29021afc11df37afddf84ba18d410
+    tag: 90a63c471088355dc9ec34b567eb49c30ea1d16e
     pullPolicy: IfNotPresent
   replicas: 2
   resources:
