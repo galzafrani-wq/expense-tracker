@@ -23,14 +23,21 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
 
+      # Healer code always comes from the default branch, never from the failing PR.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: .healer-src
+          sparse-checkout: .ai-healer
+
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: .ai-healer/requirements.txt
+          cache-dependency-path: .healer-src/.ai-healer/requirements.txt
 
       - name: Install healer dependencies
-        run: pip install -r .ai-healer/requirements.txt
+        run: pip install -r .healer-src/.ai-healer/requirements.txt
 
       - name: Download failed logs
         env:
@@ -39,11 +46,12 @@ jobs:
 
       - name: Diagnose (Gemini) and fix (Claude)
         id: heal
-        working-directory: .ai-healer
+        working-directory: .healer-src/.ai-healer
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python orchestrator.py ../failed-logs.txt
+          REPO_ROOT: ${{ github.workspace }}
+        run: python orchestrator.py ${{ github.workspace }}/failed-logs.txt
 
       - name: Open fix PR
         if: steps.heal.outputs.fixed == 'true'
@@ -56,7 +64,7 @@ jobs:
           git config user.email "ai-healer@users.noreply.github.com"
           git checkout -b "$BRANCH"
           mv .ai-healer-pr.md /tmp/pr.md
-          rm -f failed-logs.txt
+          rm -rf failed-logs.txt .healer-src
           git add -A
           git commit -m "fix: AI auto-heal for failed CI run ${{ github.event.workflow_run.id }}"
           git push origin "$BRANCH"

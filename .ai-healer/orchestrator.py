@@ -11,7 +11,7 @@ from pathlib import Path
 from claude_fixer import propose_fix
 from gemini_analyzer import analyze
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(os.environ.get("REPO_ROOT") or Path(__file__).resolve().parent.parent).resolve()
 FORBIDDEN_PREFIXES = (".github/", ".ai-healer/", ".git/")
 
 
