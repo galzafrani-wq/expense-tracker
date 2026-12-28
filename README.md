@@ -73,6 +73,8 @@ CI fails -> download failed logs -> Gemini diagnoses root cause
 
 The engine lives in `.ai-healer/` (`gemini_analyzer.py`, `claude_fixer.py`, `orchestrator.py`). Flaky or infrastructure failures are reported as `NOT_FIXABLE` and skipped, the healer never edits `.github/` or `.ai-healer/`, and `ai-heal/*` branches are ignored so it cannot loop. Requires the `GEMINI_API_KEY` and `ANTHROPIC_API_KEY` repository secrets.
 
+**Demo (kept for learning):** PR #4 (`demo/break-ci`) added a deliberate unused import, so ruff failed. The healer then opened PR #8 (`ai-heal/52271665273`), where Gemini named the root cause and Claude removed the offending line. Both PRs were closed unmerged and their branches kept as a worked example.
+
 ## Cloud infrastructure (Terraform)
 
 `infra/terraform` provisions a low-cost, single-node Kubernetes environment on AWS:
