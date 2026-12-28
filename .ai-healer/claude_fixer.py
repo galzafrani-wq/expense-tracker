@@ -6,7 +6,7 @@ from pathlib import Path
 
 import anthropic
 
-MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-4-5")
+MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-6")
 MAX_FILE_CHARS = 20_000
 
 SYSTEM = """You fix failing CI in a repository. Reply with ONLY a JSON object:
