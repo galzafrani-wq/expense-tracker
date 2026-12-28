@@ -62,6 +62,17 @@ ruff check . && pytest -v
 On every pull request: lint + tests + image build + vulnerability scan.
 On push to `main`, it also pushes images to GitHub Container Registry, tagged with the commit SHA and `latest`.
 
+### AI auto-heal
+
+When the `CI` workflow fails, `.github/workflows/ai-auto-heal.yml` wakes up:
+
+```
+CI fails -> download failed logs -> Gemini diagnoses root cause
+         -> Claude proposes a fix -> PR from ai-heal/<run-id> for human review
+```
+
+The engine lives in `.ai-healer/` (`gemini_analyzer.py`, `claude_fixer.py`, `orchestrator.py`). Flaky or infrastructure failures are reported as `NOT_FIXABLE` and skipped, the healer never edits `.github/` or `.ai-healer/`, and `ai-heal/*` branches are ignored so it cannot loop. Requires the `GEMINI_API_KEY` and `ANTHROPIC_API_KEY` repository secrets.
+
 ## Cloud infrastructure (Terraform)
 
 `infra/terraform` provisions a low-cost, single-node Kubernetes environment on AWS:
