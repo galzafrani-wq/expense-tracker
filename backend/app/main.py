@@ -74,5 +74,3 @@ def summary(db: DbSession):
         ).group_by(models.Expense.category)
     ).all()
     return [schemas.CategorySummary(category=c, total=float(t), count=n) for c, t, n in rows]
-
-import os, sys
